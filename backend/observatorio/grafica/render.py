@@ -13,12 +13,13 @@ import pandas as pd  # noqa: E402
 import seaborn as sns  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
-from observatorio.grafica.datos import aggregate  # noqa: E402
+from observatorio.grafica.datos import NO_COUNTRY, aggregate  # noqa: E402
 from observatorio.grafica.spec import AGGREGATED, LABELS, ChartSpec  # noqa: E402
 
 INK, INK_2, GRID = "#191919", "#666666", "#e7e7e7"
 ACCENT = "#257de0"
 HIST = "#9aa5b1"
+NO_COUNTRY_COLOR = "#b3b3b3"
 PALETTES = {
     "azul": "Blues",
     "viridis": "viridis",
@@ -141,6 +142,14 @@ def _aggregated(ax, data: pd.DataFrame, spec: ChartSpec) -> None:
         ax.set_ylabel("")
         if spec.metrica == "eventos":
             ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        if not hue:
+            # Igual que en el cuaderno: «Sin país asignado» en gris (dato válido, sin atribución)
+            # y etiqueta directa con el valor.
+            for patch, label in zip(ax.patches, ax.get_yticklabels()):
+                if label.get_text() == NO_COUNTRY:
+                    patch.set_facecolor(NO_COUNTRY_COLOR)
+            for container in ax.containers:
+                ax.bar_label(container, fmt="%.0f" if spec.metrica == "eventos" else "%.1f", padding=3, color=INK_2, fontsize=9)
         _legend(ax, hue)
         return
     else:  # barras
