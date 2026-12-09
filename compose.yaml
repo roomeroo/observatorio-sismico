@@ -119,11 +119,21 @@ services:
       - --port
       - "8000"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # The API should use the restricted role created by migration 0005 (read-only,
+      # plus writes to the chart history). Falls back to the main user in local dev.
+      POSTGRES_USER: ${PANEL_DB_USER:-${POSTGRES_USER}}
+      POSTGRES_PASSWORD: ${PANEL_DB_PASSWORD:-${POSTGRES_PASSWORD}}
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       # Exact browser origins allowed by CORS (comma separated, never "*").
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      # Local LLM (Ollama) used by the admin page to configure the featured chart.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      # Admin login. The password is stored as a hash: python -m observatorio.auth
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+      MPLCONFIGDIR: /tmp/matplotlib
     depends_on:
       postgres:
         condition: service_healthy

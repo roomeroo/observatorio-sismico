@@ -14,6 +14,7 @@
       <span class="pill" [class]="'pill ' + health()" role="status" data-testid="health-pill">
         <i class="led" aria-hidden="true"></i>{{ healthLabel() }}
       </span>
+      <a class="admin-link" href="/admin" data-testid="admin-link">Administración</a>
       <button type="button" class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" data-testid="theme-toggle">
         {{ theme() === 'dark' ? '☀' : '☾' }}
       </button>
@@ -91,6 +92,8 @@
     }
   </div>
 
+  <app-kpi-strip class="kpi-strip" [apiUrl]="api.apiUrl()" />
+
   <main class="layout">
     <section class="card map-card" aria-label="Mapa">
       <app-quake-map [events]="snapshot()?.events ?? null" [selectedId]="selectedId()" (selected)="onSelect($event)" />
@@ -156,6 +159,8 @@
       </section>
     </aside>
   </main>
+
+  <app-featured-chart [apiUrl]="api.apiUrl()" />
 
   <section class="card charts" aria-label="Gráficos">
     <div class="charts-head">

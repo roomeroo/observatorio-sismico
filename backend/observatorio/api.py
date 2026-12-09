@@ -1,3 +1,4 @@
+import asyncio
 import dataclasses
 import logging
 import os
@@ -12,8 +13,9 @@ from fastapi.responses import JSONResponse
 from psycopg.conninfo import make_conninfo
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
-from observatorio import queries
+from observatorio import panel, queries
 from observatorio.database import postgres_connection_parameters
+from observatorio.grafica import ia
 
 logger = logging.getLogger(__name__)
 
@@ -48,13 +50,18 @@ async def lifespan(app: FastAPI):
     # Do not block start-up on PostgreSQL: requests answer 503 until it is reachable.
     await pool.open(wait=False)
     app.state.pool = pool
+    # Load the LLM in the background so the first admin request does not wait minutes.
+    warm = asyncio.create_task(ia.warm_up()) if os.environ.get("OLLAMA_URL") else None
     try:
         yield
     finally:
+        if warm is not None:
+            warm.cancel()
         await pool.close()
 
 
 app = FastAPI(title="Observatorio de actividad sísmica", lifespan=lifespan)
+app.include_router(panel.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins(),

@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { ApiService, EVENTS_LIMIT, iso, num } from './api.service';
 import { Bar, BarChartComponent } from './bar-chart.component';
 import { EventsTableComponent } from './events-table.component';
+import { FeaturedChartComponent } from './featured-chart.component';
+import { KpiStripComponent } from './kpi-strip.component';
 import { QuakeMapComponent } from './quake-map.component';
 import { Mode, Range } from './query';
 
@@ -10,7 +12,7 @@ interface Option { value: string; label: string }
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [QuakeMapComponent, BarChartComponent, EventsTableComponent],
+  imports: [QuakeMapComponent, BarChartComponent, EventsTableComponent, KpiStripComponent, FeaturedChartComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
